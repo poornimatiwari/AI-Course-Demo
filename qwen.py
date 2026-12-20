@@ -21,8 +21,14 @@ def server_url() -> str:
     return setting("QWEN_BASE_URL").rstrip("/").removesuffix("/v1")
 
 
+def api_path() -> str:
+    """Where the OpenAI-style API lives on the server. Default /v1; set QWEN_API_PATH to change it."""
+    value = os.getenv("QWEN_API_PATH", "").strip()
+    return "/" + value.strip("/") if value else "/v1"
+
+
 def client() -> OpenAI:
-    return OpenAI(base_url=f"{server_url()}/v1", api_key=setting("QWEN_API_KEY"))
+    return OpenAI(base_url=server_url() + api_path(), api_key=setting("QWEN_API_KEY"))
 
 
 def model() -> str:

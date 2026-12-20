@@ -16,6 +16,7 @@ print(reply.choices[0].message.content)
 
 ## If Claude Code is "not ready"
 
+- **Chat works but `/v1/models` fails:** your server may use a different path, such as `/api1/chat/completions`. Set `QWEN_API_PATH=/api1` in `.env`. The demo app only needs chat completions.
 - **`/v1/messages` fails:** the server has no Anthropic-style API. vLLM and Ollama both have one, so try updating first.
 - **Tool calling fails on vLLM:** start it with `--enable-auto-tool-choice` and the `--tool-call-parser` that matches your Qwen version. Also set `--served-model-name` to a name without `/`.
 - **Context errors:** set `QWEN_CONTEXT_TOKENS` to the server's real limit. Claude Code needs about 64,000 or more.

@@ -8,16 +8,28 @@ set -a; source "$env_file"; set +a
 for name in QWEN_BASE_URL QWEN_API_KEY QWEN_MODEL; do
   [ -n "${!name:-}" ] || { echo "$name is empty in $env_file" >&2; exit 1; }
 done
-url="${QWEN_BASE_URL%/}"; url="${url%/v1}"
+port="${QWEN_PROXY_PORT:-8787}"
+proxy_url="http://127.0.0.1:$port"
+if ! curl -s -o /dev/null "$proxy_url/v1/models"; then
+  (cd "$here" && exec uv run proxy.py) 2>"${TMPDIR:-/tmp}/claude-qwen-proxy.log" &
+  proxy_pid=$!
+  trap 'pkill -P "$proxy_pid" 2>/dev/null; kill "$proxy_pid" 2>/dev/null || true' EXIT  # uv spawns python as a child
+  for _ in $(seq 1 100); do
+    curl -s -o /dev/null "$proxy_url/v1/models" && break
+    kill -0 "$proxy_pid" 2>/dev/null || { echo "Proxy failed to start; see ${TMPDIR:-/tmp}/claude-qwen-proxy.log" >&2; exit 1; }
+    sleep 0.1
+  done
+fi
 
 export CLAUDE_CONFIG_DIR="${QWEN_CLAUDE_DIR:-$HOME/.claude-qwen}"
-export ANTHROPIC_BASE_URL="$url" ANTHROPIC_AUTH_TOKEN="$QWEN_API_KEY"
+export ANTHROPIC_BASE_URL="$proxy_url" ANTHROPIC_AUTH_TOKEN="$QWEN_API_KEY"
 unset ANTHROPIC_API_KEY
-export ANTHROPIC_MODEL="$QWEN_MODEL"
-export ANTHROPIC_DEFAULT_OPUS_MODEL="$QWEN_MODEL" ANTHROPIC_DEFAULT_SONNET_MODEL="$QWEN_MODEL"
-export ANTHROPIC_DEFAULT_HAIKU_MODEL="$QWEN_MODEL" CLAUDE_CODE_SUBAGENT_MODEL="$QWEN_MODEL"
+model="${QWEN_MODEL##*/}"  # the proxy maps this back to the real model name
+export ANTHROPIC_MODEL="$model"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="$model" ANTHROPIC_DEFAULT_SONNET_MODEL="$model"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="$model" CLAUDE_CODE_SUBAGENT_MODEL="$model"
 export CLAUDE_CODE_MAX_CONTEXT_TOKENS="${QWEN_CONTEXT_TOKENS:-64000}"
 export CLAUDE_CODE_MAX_OUTPUT_TOKENS="${QWEN_MAX_OUTPUT_TOKENS:-8192}"
 export CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 export CLAUDE_CODE_ATTRIBUTION_HEADER=0
-exec claude "$@"
+claude "$@"

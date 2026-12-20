@@ -22,13 +22,10 @@ def main() -> None:
         print("Qwen: ", end="", flush=True)
         reply = ""
         try:
-            stream = client.chat.completions.create(model=model, messages=messages, stream=True)
-            for chunk in stream:
-                piece = chunk.choices[0].delta.content if chunk.choices else None
-                if piece:
-                    reply += piece
-                    print(piece, end="", flush=True)
-            print()
+            # No streaming: the server's gateway returns no chunks, so fetch the whole reply.
+            response = client.chat.completions.create(model=model, messages=messages)
+            reply = response.choices[0].message.content or ""
+            print(reply)
         except OpenAIError as error:
             print(f"\nRequest failed: {error}")
             messages.pop()
