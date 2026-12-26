@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f5f7fb; color: #1d2433; }
+.page { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+.hero { text-align: center; padding: 24px 0; }
+.hero h1 { font-size: 2.6rem; margin: 8px 0; color: #3b5bdb; }
+.badge { display: inline-block; background: #fff3bf; color: #7a5b00; border: 1px solid #f0c929; border-radius: 999px; padding: 4px 12px; font-size: .85rem; font-weight: 600; }
+.cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.card { text-align: left; background: #fff; border: 1px solid #dde3ee; border-radius: 12px; padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; font: inherit; color: inherit; }
+.card:hover { border-color: #3b5bdb; box-shadow: 0 2px 8px rgba(59,91,219,.15); }
+.card span { font-size: .9rem; color: #53607a; }
+.chat { background: #fff; border: 1px solid #dde3ee; border-radius: 12px; padding: 12px; min-height: 220px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.msg { max-width: 80%; padding: 8px 12px; border-radius: 12px; }
+.msg.bot { background: #edf2ff; align-self: flex-start; }
+.msg.user { background: #3b5bdb; color: #fff; align-self: flex-end; }
+.composer { display: flex; gap: 8px; margin-top: 10px; }
+.composer input { flex: 1; padding: 10px 12px; border: 1px solid #c5cde0; border-radius: 8px; font: inherit; }
+.composer button { padding: 10px 18px; border: 0; border-radius: 8px; background: #3b5bdb; color: #fff; font: inherit; cursor: pointer; }
