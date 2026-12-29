@@ -1,0 +1,111 @@
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+header {
+  text-align: center;
+}
+
+h1 {
+  margin: 8px 0 0;
+  font-size: 2.5rem;
+  color: #0f766e;
+}
+
+h2 {
+  font-size: 1.1rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fde68a;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+button,
+input {
+  font: inherit;
+  border-radius: 8px;
+  border: 1px solid #cbd2d9;
+  padding: 10px 14px;
+}
+
+button {
+  cursor: pointer;
+}
+
+.card {
+  background: white;
+  text-align: left;
+}
+
+.card:hover {
+  border-color: #0f766e;
+}
+
+.chat {
+  margin-top: 32px;
+  padding: 16px;
+  background: white;
+  border-radius: 12px;
+}
+
+.chat ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.chat li {
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.chat .bot {
+  align-self: flex-start;
+  background: #e6fffa;
+}
+
+.chat .user {
+  align-self: flex-end;
+  background: #e4e7eb;
+}
+
+.chat form {
+  display: flex;
+  gap: 8px;
+}
+
+.chat input {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat form button {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: white;
+}
+
+.source {
+  margin-top: -8px;
+  font-size: 0.85rem;
+  color: #616e7c;
+}
