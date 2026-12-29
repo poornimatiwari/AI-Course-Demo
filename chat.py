@@ -2,20 +2,24 @@
 from openai import OpenAIError
 
 import qwen
+from db import History
 
 
 def main() -> None:
     client, model = qwen.client(), qwen.model()
     system = {"role": "system", "content": "You are a helpful assistant."}
     messages = []
+    history = History(model)
     print(f"Chatting with {model}. Type 'exit' to stop.")
     while True:
         try:
             text = input("\nYou: ").strip()
         except (EOFError, KeyboardInterrupt):
             print()
+            history.close()
             return
         if text.lower() in {"exit", "quit"}:
+            history.close()
             return
         if not text:
             continue
@@ -33,6 +37,8 @@ def main() -> None:
             messages.pop()
             continue
         messages.append({"role": "assistant", "content": reply})
+        history.add("user", text)
+        history.add("assistant", reply)
 
 
 if __name__ == "__main__":

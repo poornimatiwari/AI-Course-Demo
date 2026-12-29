@@ -10,6 +10,8 @@ AI-Course-Demo/
 ├── check.py        tests the connection
 ├── chat.py         a simple terminal chat
 ├── claude-qwen     optional: runs Claude Code on Qwen
+├── proxy.py        used by claude-qwen to talk to Qwen
+├── db.py           optional: saves chat history to Supabase
 └── pyproject.toml  the Python packages needed
 ```
 
@@ -133,4 +135,8 @@ Never commit `.env` or paste your key into code, chat or screenshots. If the add
 
 ## Optional: Claude Code on Qwen
 
-`./claude-qwen` (Mac, Linux or WSL) runs Claude Code on your server, but only if the server has the Anthropic-style `/v1/messages` API with tool calling, and a context window of about 64,000 tokens or more. `check.py` tells you whether the API is there. Anthropic does not support running Claude Code on other models.
+`./claude-qwen` (Mac, Linux or WSL) runs Claude Code on your server. It starts `proxy.py`, which translates Claude Code's requests into chat completions, so the server does not need `/v1/messages`. The model must support tool calling, and Claude Code works best with a context window of about 64,000 tokens or more. `check.py` tells you whether tool calling works. Anthropic does not support running Claude Code on other models.
+
+## Optional: save chat history
+
+Set `DATABASE_URL` in `.env` to your Supabase Postgres connection string. `chat.py` then saves messages to a `messages` table, creating it if needed.

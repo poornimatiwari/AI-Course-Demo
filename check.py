@@ -1,5 +1,9 @@
 """Check what the Qwen server supports. Run: uv run check.py"""
+import os
+import subprocess
 import sys
+import time
+from pathlib import Path
 from urllib.parse import urlparse
 
 import httpx
@@ -43,10 +47,23 @@ if tools:
     used = bool(tools["choices"][0]["message"].get("tool_calls"))
     print("OK    Model called the tool" if used else "NOTE  Model answered without calling the tool")
 
-# Claude Code adds /v1/messages to the address, so test exactly what claude-qwen would use.
-messages = call("Claude Code API (optional)", f"{url.removesuffix('/v1')}/v1/messages",
-                {"messages": weather, "max_tokens": 200, "tools": [{"name": "get_weather", "input_schema": schema}]})
+# claude-qwen talks to Qwen through proxy.py, so test that path.
+port = os.getenv("QWEN_PROXY_PORT", "8787")
+proxy_url = f"http://127.0.0.1:{port}"
+proxy = subprocess.Popen([sys.executable, str(Path(__file__).with_name("proxy.py"))],
+                         stderr=subprocess.DEVNULL, env={**os.environ, "QWEN_PROXY_PORT": port})
+try:
+    for _ in range(50):  # wait up to 5s for the proxy to listen
+        try:
+            http.get(proxy_url + "/v1/models")
+            break
+        except httpx.HTTPError:
+            time.sleep(0.1)
+    messages = call("Claude Code via local proxy (optional)", f"{proxy_url}/v1/messages",
+                    {"messages": weather, "max_tokens": 200, "tools": [{"name": "get_weather", "input_schema": schema}]})
+finally:
+    proxy.terminate()
 claude_ok = bool(messages) and any(b.get("type") == "tool_use" for b in messages.get("content") or [])
 
-print(f"\nDemo app: {'ready' if chat else 'not ready'}.  Claude Code: {'ready' if claude_ok else 'not supported by this server'}.")
+print(f"\nDemo app: {'ready' if chat else 'not ready'}.  Claude Code: {'ready' if claude_ok else 'not ready'}.")
 sys.exit(0 if chat else 1)
