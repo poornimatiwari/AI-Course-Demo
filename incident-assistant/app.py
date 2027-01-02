@@ -79,7 +79,7 @@ with chat_tab:
                 if use_ai:
                     try:
                         reply = assistant.answer(data, question, history, days)
-                    except (Exception, SystemExit) as error:  # qwen.py exits on missing settings
+                    except Exception as error:
                         reply = f"AI unavailable ({error}).\n\n" + assistant.offline_answer(data, question, days)
                 else:
                     reply = assistant.offline_answer(data, question, days)

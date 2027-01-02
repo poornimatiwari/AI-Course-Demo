@@ -1,12 +1,15 @@
 """Answer questions: pick the relevant facts, then let Qwen explain them."""
+import os
 import re
-import sys
 from pathlib import Path
+
+from dotenv import load_dotenv
+from openai import OpenAI
 
 import analysis
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # for the shared qwen.py
-import qwen  # noqa: E402
+# Locally the settings are in ../.env. On Vercel they are project environment variables.
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 SYSTEM = (
     "You are an IT service management assistant. Answer using only the FACTS given. "
@@ -49,9 +52,17 @@ def offline_answer(data, question: str, days: int) -> str:
         f"- {s}" for s in analysis.suggestions(data, days))
 
 
+def setting(name: str) -> str:
+    value = os.getenv(name, "").strip()
+    if not value:
+        raise RuntimeError(f"{name} is not set")
+    return value
+
+
 def answer(data, question: str, history: list[dict], days: int) -> str:
     messages = [{"role": "system", "content": SYSTEM}, *history[-4:],
                 {"role": "user", "content": f"FACTS:\n{facts(data, question, days)}\n\nQUESTION: {redact(question)}"}]
-    response = qwen.client().with_options(timeout=60).chat.completions.create(
-        model=qwen.model(), messages=messages, max_tokens=700, temperature=0.2)
+    client = OpenAI(base_url=setting("QWEN_BASE_URL").rstrip("/"), api_key=setting("QWEN_API_KEY"), timeout=60)
+    response = client.chat.completions.create(
+        model=setting("QWEN_MODEL"), messages=messages, max_tokens=700, temperature=0.2)
     return response.choices[0].message.content or "The model returned an empty answer."

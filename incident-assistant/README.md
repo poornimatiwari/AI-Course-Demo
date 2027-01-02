@@ -14,6 +14,16 @@ uv run sample_data.py              # writes sample_incidents.xlsx
 AI answers use the Qwen settings in `../.env`. Without them, the chat lists fixes
 from similar past tickets.
 
+## Deploy to Vercel
+
+Set the project's Root Directory to `incident-assistant`. `server.py` is the
+entry point. Vercel does not list Streamlit as a supported framework: it needs
+Fluid compute for WebSockets, and a session can drop when the function reaches
+its time limit or a request lands on another instance (file upload especially).
+
+Turn on Deployment Protection before adding the `QWEN_*` environment variables
+or uploading real tickets, or anyone with the link can use your key.
+
 ## Your own data
 
 Export the incident list from ServiceNow to Excel or CSV. Export about 3 to 6
